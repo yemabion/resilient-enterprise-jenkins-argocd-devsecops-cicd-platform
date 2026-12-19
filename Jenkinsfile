@@ -33,6 +33,16 @@ spec:
       image: moby/buildkit:rootless
       command: ["sh", "-c", "sleep infinity"]
       tty: true
+      env:
+        - name: BUILDKITD_FLAGS
+          value: "--oci-worker-no-process-sandbox"
+      securityContext:
+        seccompProfile:
+          type: Unconfined
+        appArmorProfile:
+          type: Unconfined
+        runAsUser: 1000
+        runAsGroup: 1000
       resources:
         requests:
           cpu: 250m
@@ -113,6 +123,7 @@ spec:
 
                 container('aws') {
                     sh '''
+                        set +x
                         mkdir -p "$WORKSPACE/.docker"
                         PASSWORD=$(aws ecr get-login-password --region us-east-1)
                         AUTH=$(printf "AWS:%s" "$PASSWORD" | base64 -w0)
