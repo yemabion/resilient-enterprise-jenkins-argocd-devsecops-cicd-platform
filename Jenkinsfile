@@ -101,7 +101,7 @@ spec:
         }
       }
     }
-  }
+  
         stage('Build and Push Images') {
             steps {
                 script {
@@ -139,7 +139,8 @@ spec:
                 }
             }
         }
-  post {
+}  
+post {
     always { echo 'CI run finished.' }
   }
 }
