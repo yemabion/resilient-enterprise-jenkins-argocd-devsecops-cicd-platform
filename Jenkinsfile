@@ -86,7 +86,7 @@ spec:
       steps {
         container('aws') {
           sh 'aws sts get-caller-identity --query Arn --output text'
-          sh 'aws ecr describe-repositories --region "$AWS_REGION" --query "repositories[].repositoryName" --output text'
+          sh 'aws ecr describe-repositories --repository-names secure-gitops-backend secure-gitops-frontend --region "$AWS_REGION" --query "repositories[].repositoryName" --output text'
         }
       }
     }
