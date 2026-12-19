@@ -22,7 +22,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: backend
-          image: 581237505507.dkr.ecr.us-east-1.amazonaws.com/secure-gitops-backend:7637071a1a03
+          image: 581237505507.dkr.ecr.us-east-1.amazonaws.com/secure-gitops-backend:cbb615b6163e
           ports:
             - containerPort: 8080
               name: http
@@ -76,7 +76,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: frontend
-          image: 581237505507.dkr.ecr.us-east-1.amazonaws.com/secure-gitops-frontend:7637071a1a03
+          image: 581237505507.dkr.ecr.us-east-1.amazonaws.com/secure-gitops-frontend:cbb615b6163e
           ports:
             - containerPort: 8080
               name: http
