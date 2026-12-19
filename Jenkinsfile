@@ -29,6 +29,17 @@ spec:
       resources:
         requests: { cpu: 100m, memory: 256Mi }
         limits: { memory: 768Mi }
+    - name: buildkit
+      image: moby/buildkit:rootless
+      command: ["sh", "-c", "sleep infinity"]
+      tty: true
+      resources:
+        requests:
+          cpu: 250m
+          memory: 512Mi
+        limits:
+          cpu: "1"
+          memory: 2Gi
 '''
     }
   }
@@ -91,7 +102,43 @@ spec:
       }
     }
   }
+        stage('Build and Push Images') {
+            steps {
+                script {
+                    env.IMAGE_TAG = sh(
+                        script: 'git rev-parse --short=12 HEAD',
+                        returnStdout: true
+                    ).trim()
+                }
 
+                container('aws') {
+                    sh '''
+                        mkdir -p "$WORKSPACE/.docker"
+                        PASSWORD=$(aws ecr get-login-password --region us-east-1)
+                        AUTH=$(printf "AWS:%s" "$PASSWORD" | base64 -w0)
+                        printf '{"auths":{"581237505507.dkr.ecr.us-east-1.amazonaws.com":{"auth":"%s"}}}' "$AUTH" > "$WORKSPACE/.docker/config.json"
+                    '''
+                }
+
+                container('buildkit') {
+                    sh '''
+                        export DOCKER_CONFIG="$WORKSPACE/.docker"
+
+                        buildctl-daemonless.sh build \
+                          --frontend dockerfile.v0 \
+                          --local context=application/backend \
+                          --local dockerfile=application/backend \
+                          --output type=image,name=581237505507.dkr.ecr.us-east-1.amazonaws.com/secure-gitops-backend:${IMAGE_TAG},push=true
+
+                        buildctl-daemonless.sh build \
+                          --frontend dockerfile.v0 \
+                          --local context=application/frontend \
+                          --local dockerfile=application/frontend \
+                          --output type=image,name=581237505507.dkr.ecr.us-east-1.amazonaws.com/secure-gitops-frontend:${IMAGE_TAG},push=true
+                    '''
+                }
+            }
+        }
   post {
     always { echo 'CI run finished.' }
   }
